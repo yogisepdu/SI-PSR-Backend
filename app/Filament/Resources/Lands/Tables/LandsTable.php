@@ -8,6 +8,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 
+use Filament\Actions\Action;
+
 class LandsTable
 {
     public static function configure(Table $table): Table
@@ -60,6 +62,14 @@ class LandsTable
             ])
             ->defaultGroup('farmer.name')
             ->defaultSort('field_number', 'asc')
+            ->headerActions([
+                Action::make('export_pdf')
+                    ->label('Download PDF')
+                    ->icon('heroicon-o-document-arrow-down')
+                    ->color('danger')
+                    ->button()
+                    ->url(route('admin.lands.export.pdf')),
+            ])
             ->recordActions([
                 EditAction::make()
                     ->label('Edit'),

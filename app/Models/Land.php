@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Land extends Model
 {
@@ -13,6 +14,7 @@ class Land extends Model
     protected $fillable = [
         'farmer_id',
         'field_number',
+        'address',
         'area',
         'document_number',
         'shm_number',
@@ -37,5 +39,11 @@ class Land extends Model
     public function farmer(): BelongsTo
     {
         return $this->belongsTo(Farmer::class);
+    }
+
+    public function coordinates(): HasMany
+    {
+        return $this->hasMany(LandCoordinate::class)
+            ->orderBy('sort_order');
     }
 }

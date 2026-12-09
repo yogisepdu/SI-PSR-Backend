@@ -12,6 +12,7 @@ use Filament\Infolists\Components\Grid;
 use Filament\Schemas\Components\Grid as ComponentsGrid;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Filament\Actions\Action;
 
 class ActivityBudgetsTable
 {
@@ -223,6 +224,32 @@ class ActivityBudgetsTable
                             'items.activity.workCategory.activityStage',
                         ]);
                     }),
+
+                Action::make('download_pdf')
+                    ->label('PDF')
+                    ->icon('heroicon-o-document-arrow-down')
+                    ->color('danger')
+                    ->button()
+                    ->url(
+                        fn($record): string => route(
+                            'admin.activity-budgets.pdf',
+                            $record
+                        )
+                    )
+                    ->openUrlInNewTab(false),
+
+                Action::make('download_excel')
+                    ->label('Excel')
+                    ->icon('heroicon-o-table-cells')
+                    ->color('success')
+                    ->button()
+                    ->url(
+                        fn($record): string => route(
+                            'admin.activity-budgets.excel',
+                            $record
+                        )
+                    )
+                    ->openUrlInNewTab(false),
 
                 EditAction::make()
                     ->label('Ubah'),

@@ -152,7 +152,6 @@ class LandSeeder extends Seeder
                         'document_number' => $data['document_number'],
                         'shm_number' => $data['shm_number'],
                         'description' => $data['description'],
-                        // Koordinat multi-titik akan dimasukkan melalui tabel land_coordinates.
                         'x' => null,
                         'y' => null,
                         'x_1' => null,

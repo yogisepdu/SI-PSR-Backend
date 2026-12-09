@@ -8,6 +8,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
+use Filament\Forms\Components\Repeater;
+
 class LandForm
 {
     public static function configure(Schema $schema): Schema
@@ -22,6 +24,9 @@ class LandForm
                             ->required()
                             ->maxLength(100)
                             ->placeholder('Masukkan nomor bidang'),
+
+
+
 
                         Select::make('farmer_id')
                             ->label('Nama Pemilik')
@@ -51,6 +56,14 @@ class LandForm
                             ->label('No. SHM')
                             ->maxLength(100)
                             ->placeholder('Masukkan nomor SHM'),
+
+                        Textarea::make('address')
+                            ->label('Alamat Lahan')
+                            ->placeholder('Masukkan alamat atau lokasi lahan pekebun')
+                            ->rows(3)
+                            ->columnSpanFull()
+                            ->nullable(),
+
 
                         Textarea::make('description')
                             ->label('Keterangan')
@@ -98,6 +111,39 @@ class LandForm
                             ->step('0.00000001')
                             ->placeholder('Contoh: 0.50801234')
                             ->helperText('Latitude titik kedua.'),
+
+                        Repeater::make('coordinates')
+                            ->label('Koordinat Lahan')
+                            ->relationship('coordinates')
+                            ->schema([
+                                TextInput::make('x')
+                                    ->label('X')
+                                    ->numeric()
+                                    ->required(),
+
+                                TextInput::make('y')
+                                    ->label('Y')
+                                    ->numeric()
+                                    ->required(),
+
+                                TextInput::make('x_1')
+                                    ->label('Longitude (X_1)')
+                                    ->numeric()
+                                    ->required(),
+
+                                TextInput::make('y_1')
+                                    ->label('Latitude (Y_1)')
+                                    ->numeric()
+                                    ->required(),
+                            ])
+                            ->columns(2)
+                            ->orderColumn('sort_order')
+                            ->addActionLabel('Tambah Titik Koordinat')
+                            ->reorderable()
+                            ->collapsible()
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
+
                     ])
                     ->columns(2),
             ]);
