@@ -45,4 +45,13 @@ class Farmer extends Model
     {
         return $this->hasMany(Land::class);
     }
+
+
+    /**
+     * Daftar penugasan untuk petani ini.
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class);
+    }
 }

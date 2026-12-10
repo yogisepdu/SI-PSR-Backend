@@ -7,7 +7,7 @@ use App\Http\Controllers\FarmerExportController;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::get(

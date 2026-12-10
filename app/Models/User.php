@@ -11,6 +11,8 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 class User extends Authenticatable implements FilamentUser
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
@@ -42,5 +44,22 @@ class User extends Authenticatable implements FilamentUser
             'super_admin',
             'admin',
         ]);
+    }
+
+
+    /**
+     * Daftar petani yang ditugaskan kepada petugas ini.
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class);
+    }
+
+    /**
+     * Daftar penugasan yang dibuat oleh Admin.
+     */
+    public function createdAssignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class, 'assigned_by');
     }
 }
