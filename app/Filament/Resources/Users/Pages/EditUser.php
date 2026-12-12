@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
+use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class EditUser extends EditRecord
@@ -13,40 +13,45 @@ class EditUser extends EditRecord
 
     protected ?string $roleName = null;
 
+    protected function authorizeAccess(): void
+    {
+        parent::authorizeAccess();
+
+        abort_unless(
+            UserResource::canEdit($this->record),
+            403
+        );
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $user = Auth::user();
+        abort_unless(
+            auth()->user()?->hasRole('super_admin'),
+            403
+        );
 
         $roleName = $data['role_name'] ?? null;
 
-        if (! in_array($roleName, ['admin', 'petugas'], true)) {
+        if (! in_array($roleName, ['super_admin', 'admin'], true)) {
             throw ValidationException::withMessages([
-                'role_name' => 'Role yang dipilih tidak diizinkan.',
+                'role_name' => 'Role akun tidak valid.',
             ]);
         }
 
+        // Jangan sampai Super Admin terakhir kehilangan role.
         if (
-            $user->hasRole('admin')
-            && (
-                $roleName !== 'petugas'
-                || ! $this->record->hasRole('petugas')
-            )
+            $this->record->hasRole('super_admin')
+            && $roleName !== 'super_admin'
+            && \App\Models\User::role('super_admin')->count() <= 1
         ) {
-            abort(403, 'Admin hanya dapat mengelola akun petugas.');
-        }
-
-        if (! $user->hasAnyRole(['super_admin', 'admin'])) {
-            abort(403);
-        }
-
-        if (! Auth::user()?->hasRole('super_admin')) {
-            abort(403, 'Anda tidak memiliki izin mengelola akun.');
+            throw ValidationException::withMessages([
+                'role_name' => 'Super Admin terakhir tidak dapat diubah rolenya.',
+            ]);
         }
 
         $this->roleName = $roleName;
 
-        unset($data['role_name']);
-        unset($data['password_confirmation']);
+        unset($data['role_name'], $data['password_confirmation']);
 
         return $data;
     }
@@ -59,13 +64,16 @@ class EditUser extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            \Filament\Actions\DeleteAction::make()
-                ->visible(fn() => UserResource::canDelete($this->record)),
+            DeleteAction::make()
+                ->visible(
+                    fn(): bool =>
+                    UserResource::canDelete($this->record)
+                ),
         ];
     }
 
     protected function getRedirectUrl(): string
     {
-        return $this->getResource()::getUrl('index');
+        return UserResource::getUrl('index');
     }
 }

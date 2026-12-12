@@ -64,6 +64,35 @@ class ActivityBudgetsTable
                     ->sortable()
                     ->alignEnd(),
 
+
+                TextColumn::make('monitoring_progress')
+                    ->label('Progres Tahapan')
+                    ->state(function ($record): string {
+                        $items = app(\App\Services\ActivityBudgetService::class)
+                            ->getBudgetSummary(
+                                (int) $record->farmer_group_id,
+                                (int) $record->activity_stage_id
+                            );
+
+                        $totalInitialAmount = $items->sum('initial_amount');
+                        $totalApprovedAmount = $items->sum('approved_amount');
+
+                        $progress = $totalInitialAmount > 0
+                            ? ($totalApprovedAmount / $totalInitialAmount) * 100
+                            : 0;
+
+                        return number_format(
+                            min(100, $progress),
+                            2,
+                            ',',
+                            '.'
+                        ) . '%';
+                    })
+                    ->badge()
+                    ->color('success')
+                    ->alignCenter()
+                    ->searchable(false),
+
                 TextColumn::make('updated_at')
                     ->label('Terakhir Diubah')
                     ->dateTime('d M Y H:i')
@@ -257,5 +286,13 @@ class ActivityBudgetsTable
                 DeleteAction::make()
                     ->label('Hapus'),
             ]);
+    }
+
+    private static function formatVolume(float $value): string
+    {
+        return rtrim(
+            rtrim(number_format($value, 4, ',', '.'), '0'),
+            ','
+        );
     }
 }

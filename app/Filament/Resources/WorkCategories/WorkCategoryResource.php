@@ -12,6 +12,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class WorkCategoryResource extends Resource
@@ -40,24 +41,52 @@ class WorkCategoryResource extends Resource
         return WorkCategoriesTable::configure($table);
     }
 
+    /**
+     * Admin dan Super Admin dapat melihat data.
+     */
     public static function canViewAny(): bool
     {
-        return Auth::user()?->hasRole('super_admin') ?? false;
+        return Auth::user()?->hasAnyRole(['super_admin', 'admin']) ?? false;
     }
 
+    /**
+     * Admin dan Super Admin dapat menambahkan data.
+     */
     public static function canCreate(): bool
     {
-        return Auth::user()?->hasRole('super_admin') ?? false;
+        return static::canViewAny();
     }
 
-    public static function canEdit($record): bool
+    /**
+     * Admin dan Super Admin dapat melihat detail data.
+     */
+    public static function canView(Model $record): bool
     {
-        return Auth::user()?->hasRole('super_admin') ?? false;
+        return static::canViewAny();
     }
 
-    public static function canDelete($record): bool
+    /**
+     * Admin dan Super Admin dapat mengedit data.
+     */
+    public static function canEdit(Model $record): bool
     {
-        return Auth::user()?->hasRole('super_admin') ?? false;
+        return static::canViewAny();
+    }
+
+    /**
+     * Admin dan Super Admin dapat menghapus data.
+     */
+    public static function canDelete(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    /**
+     * Admin dan Super Admin dapat menghapus beberapa data sekaligus.
+     */
+    public static function canDeleteAny(): bool
+    {
+        return static::canViewAny();
     }
 
     public static function getPages(): array

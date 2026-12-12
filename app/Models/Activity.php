@@ -31,4 +31,9 @@ class Activity extends Model
     {
         return $this->hasMany(ActivityBudgetItem::class);
     }
+
+    public function reportItems(): HasMany
+    {
+        return $this->hasMany(ActivityReportItem::class);
+    }
 }

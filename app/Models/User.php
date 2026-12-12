@@ -62,4 +62,14 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->hasMany(Assignment::class, 'assigned_by');
     }
+
+    public function activityReports(): HasMany
+    {
+        return $this->hasMany(ActivityReport::class);
+    }
+
+    public function reviewedActivityReports(): HasMany
+    {
+        return $this->hasMany(ActivityReport::class, 'reviewed_by');
+    }
 }

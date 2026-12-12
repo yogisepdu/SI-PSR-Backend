@@ -8,7 +8,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Auth;
 
 class UserForm
 {
@@ -17,7 +16,7 @@ class UserForm
         return $schema->components([
 
             Section::make('Informasi Pengguna')
-                ->description('Masukkan informasi dasar akun pengguna.')
+                ->description('Masukkan informasi akun administrator.')
                 ->schema([
 
                     TextInput::make('name')
@@ -39,20 +38,23 @@ class UserForm
                         ->options([
                             'super_admin' => 'Super Admin',
                             'admin' => 'Administrator',
-                            'petugas' => 'Petugas Lapangan',
                         ])
-                        ->afterStateHydrated(function (
-                            Select $component,
-                            ?User $record
-                        ) {
-                            $component->state($record?->getRoleNames()->first());
-                        })
+                        ->afterStateHydrated(
+                            function (Select $component, ?User $record) {
+                                $component->state(
+                                    $record?->getRoleNames()->first()
+                                );
+                            }
+                        )
                         ->required()
                         ->native(false)
                         ->searchable()
-                        ->helperText('Pilih salah satu dari tiga role pengguna.')
+                        ->helperText(
+                            'Hanya tersedia role Super Admin dan Administrator.'
+                        ),
 
                 ])
+                ->columns(2)
                 ->columnSpanFull(),
 
             Section::make('Keamanan Akun')
@@ -85,7 +87,8 @@ class UserForm
                         ->dehydrated(false),
 
                 ])
-                ->columns(2),
+                ->columns(2)
+                ->columnSpanFull(),
 
             Section::make('Status Akun')
                 ->schema([
@@ -95,11 +98,13 @@ class UserForm
                         ->default(true)
                         ->onColor('success')
                         ->offColor('danger')
+                        ->required()
                         ->helperText(
                             'Akun nonaktif tidak dapat login ke panel admin.'
                         ),
 
-                ]),
+                ])
+                ->columnSpanFull(),
 
         ]);
     }

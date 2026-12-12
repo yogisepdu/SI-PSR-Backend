@@ -20,7 +20,15 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+use Filament\View\PanelsRenderHook;
+
 use App\Filament\Pages\Auth\Login;
+use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
+
+use App\Filament\Pages\Settings;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -30,10 +38,35 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->brandName('Monitoring PSR')
+            ->brandLogo(asset('images/psr-logo.svg'))
+            ->brandLogoHeight('2.75rem')
+            ->darkMode()
+            ->themeSwitcher()
+            ->userMenuItems([
+                Action::make('settings')
+                    ->label('Pengaturan Akun')
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->url(fn(): string => Settings::getUrl()),
+
+                'logout' => fn(Action $action): Action => $action
+                    ->label('Keluar')
+                    ->icon('heroicon-o-arrow-left-on-rectangle'),
+            ])
             ->login(Login::class)
             ->colors([
                 'primary' => Color::Amber,
             ])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn(): \Illuminate\Contracts\View\View =>
+                view('filament.hooks.global-styles')
+            )
+            ->renderHook(
+                PanelsRenderHook::TOPBAR_LOGO_AFTER,
+                fn(): \Illuminate\Contracts\View\View =>
+                view('filament.hooks.topbar-brand')
+            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->navigationGroups([
@@ -48,15 +81,20 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make()
                     ->label('Manajemen Program PSR')
                     ->collapsed(false),
+
+                NavigationGroup::make()
+                    ->label('Monitoring Laporan PSR')
+                    ->collapsed(false),
+
+                NavigationGroup::make()
+                    ->label('Monitoring Program PSR')
+                    ->collapsed(false),
             ])
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

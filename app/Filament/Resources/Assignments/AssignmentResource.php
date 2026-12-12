@@ -18,7 +18,8 @@ class AssignmentResource extends Resource
 {
     protected static ?string $model = Assignment::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Manajemen Program PSR';
+    protected static string|UnitEnum|null $navigationGroup = 'Monitoring Laporan PSR';
+
 
     protected static ?string $navigationLabel = 'Penugasan Petugas';
 

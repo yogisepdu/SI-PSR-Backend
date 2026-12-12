@@ -22,13 +22,15 @@ class UserResource extends Resource
 
     protected static ?string $modelLabel = 'Akun Pengguna';
 
-    protected static ?string $pluralModelLabel = 'Daftar Pengguna';
+    protected static ?string $pluralModelLabel = 'Daftar Akun';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Manajemen Akses';
 
     protected static ?int $navigationSort = 1;
 
-
+    /**
+     * Hanya Super Admin yang dapat melihat menu ini.
+     */
     public static function canViewAny(): bool
     {
         return Auth::user()?->hasRole('super_admin') ?? false;
@@ -41,14 +43,23 @@ class UserResource extends Resource
 
     public static function canEdit($record): bool
     {
-        return Auth::user()?->hasRole('super_admin') ?? false;
+        return Auth::user()?->hasRole('super_admin')
+            && $record instanceof User
+            && $record->hasAnyRole(['super_admin', 'admin']);
     }
 
     public static function canDelete($record): bool
     {
         $user = Auth::user();
 
-        if (! $user || ! $user->hasRole('super_admin')) {
+        if (
+            ! $user?->hasRole('super_admin')
+            || ! $record instanceof User
+        ) {
+            return false;
+        }
+
+        if (! $record->hasAnyRole(['super_admin', 'admin'])) {
             return false;
         }
 
@@ -68,16 +79,18 @@ class UserResource extends Resource
         return true;
     }
 
-
+    /**
+     * Batasi query hanya untuk akun Super Admin dan Admin.
+     */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery();
-
-        if (! Auth::user()?->hasRole('super_admin')) {
-            return $query->whereRaw('1 = 0');
-        }
-
-        return $query;
+        return parent::getEloquentQuery()
+            ->whereHas('roles', function (Builder $query) {
+                $query->whereIn('name', [
+                    'super_admin',
+                    'admin',
+                ]);
+            });
     }
 
     public static function form(Schema $schema): Schema

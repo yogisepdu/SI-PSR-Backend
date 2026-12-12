@@ -31,4 +31,9 @@ class ActivityStage extends Model
     {
         return $this->hasMany(ActivityBudget::class);
     }
+
+    public function activityReports(): HasMany
+    {
+        return $this->hasMany(ActivityReport::class);
+    }
 }

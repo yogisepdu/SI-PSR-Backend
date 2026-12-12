@@ -46,4 +46,9 @@ class Land extends Model
         return $this->hasMany(LandCoordinate::class)
             ->orderBy('sort_order');
     }
+
+    public function activityReports(): HasMany
+    {
+        return $this->hasMany(ActivityReport::class);
+    }
 }

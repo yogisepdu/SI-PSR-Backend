@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Filament\Resources\Users\UserResource;
 use Filament\Resources\Pages\CreateRecord;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class CreateUser extends CreateRecord
@@ -15,35 +14,22 @@ class CreateUser extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $user = Auth::user();
+        abort_unless(
+            auth()->user()?->hasRole('super_admin'),
+            403
+        );
 
         $roleName = $data['role_name'] ?? null;
 
-        if (! in_array($roleName, ['admin', 'petugas'], true)) {
+        if (! in_array($roleName, ['super_admin', 'admin'], true)) {
             throw ValidationException::withMessages([
-                'role_name' => 'Role yang dipilih tidak diizinkan.',
+                'role_name' => 'Role akun tidak valid.',
             ]);
-        }
-
-        if (
-            $user->hasRole('admin')
-            && $roleName !== 'petugas'
-        ) {
-            abort(403, 'Admin hanya dapat membuat akun petugas.');
-        }
-
-        if (! $user->hasAnyRole(['super_admin', 'admin'])) {
-            abort(403);
-        }
-
-        if (! Auth::user()?->hasRole('super_admin')) {
-            abort(403, 'Anda tidak memiliki izin mengelola akun.');
         }
 
         $this->roleName = $roleName;
 
-        unset($data['role_name']);
-        unset($data['password_confirmation']);
+        unset($data['role_name'], $data['password_confirmation']);
 
         return $data;
     }
@@ -55,6 +41,6 @@ class CreateUser extends CreateRecord
 
     protected function getRedirectUrl(): string
     {
-        return $this->getResource()::getUrl('index');
+        return UserResource::getUrl('index');
     }
 }

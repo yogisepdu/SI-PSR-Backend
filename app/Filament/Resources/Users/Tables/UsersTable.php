@@ -8,6 +8,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class UserTable
@@ -20,7 +21,8 @@ class UserTable
                 TextColumn::make('name')
                     ->label('Nama Pengguna')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->weight('medium'),
 
                 TextColumn::make('email')
                     ->label('Email')
@@ -30,21 +32,45 @@ class UserTable
                 TextColumn::make('roles.name')
                     ->label('Role')
                     ->badge()
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                        'super_admin' => 'Super Admin',
+                        'admin' => 'Administrator',
+                        default => $state,
+                    })
                     ->color(fn(string $state): string => match ($state) {
                         'super_admin' => 'danger',
                         'admin' => 'info',
-                        'petugas' => 'success',
                         default => 'gray',
                     }),
 
                 IconColumn::make('is_active')
                     ->label('Status')
-                    ->boolean(),
+                    ->boolean()
+                    ->trueColor('success')
+                    ->falseColor('danger'),
 
                 TextColumn::make('created_at')
                     ->label('Tanggal Dibuat')
                     ->dateTime('d M Y, H:i')
                     ->sortable(),
+
+            ])
+            ->filters([
+
+                SelectFilter::make('is_active')
+                    ->label('Status Akun')
+                    ->options([
+                        '1' => 'Aktif',
+                        '0' => 'Nonaktif',
+                    ])
+                    ->query(function ($query, array $data) {
+                        if ($data['value'] !== null && $data['value'] !== '') {
+                            $query->where(
+                                'is_active',
+                                (bool) $data['value']
+                            );
+                        }
+                    }),
 
             ])
             ->defaultSort('created_at', 'desc')
@@ -65,9 +91,9 @@ class UserTable
                     ),
 
             ])
-            ->emptyStateHeading('Belum Ada Akun Pengguna')
+            ->emptyStateHeading('Belum Ada Akun Administrator')
             ->emptyStateDescription(
-                'Silakan buat akun pengguna baru untuk mulai mengelola akses sistem.'
+                'Belum ada akun Super Admin atau Administrator yang terdaftar.'
             )
             ->emptyStateIcon('heroicon-o-users');
     }
