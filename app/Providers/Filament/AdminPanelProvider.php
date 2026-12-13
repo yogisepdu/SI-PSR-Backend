@@ -27,6 +27,10 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\ReportStatusChart;
+use App\Filament\Widgets\ActivityStageProgressChart;
+use App\Filament\Widgets\LandAreaByGroupChart;
 
 use App\Filament\Pages\Settings;
 
@@ -38,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->favicon(asset('favicon.ico'))
             ->brandName('Monitoring PSR')
             ->brandLogo(asset('images/psr-logo.svg'))
             ->brandLogoHeight('2.75rem')
@@ -94,7 +99,12 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([])
+            ->widgets([
+                StatsOverview::class,
+                ActivityStageProgressChart::class,
+                ReportStatusChart::class,
+                LandAreaByGroupChart::class,
+            ])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

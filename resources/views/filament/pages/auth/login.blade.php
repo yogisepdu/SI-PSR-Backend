@@ -611,6 +611,135 @@
             color: #263b2d !important;
             -webkit-text-fill-color: #263b2d !important;
         }
+
+
+        /* =========================================
+   BRAND - PSR MONITORING
+========================================= */
+
+        .fi-login-brand {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Logo container */
+        .fi-login-logo {
+            width: 66px;
+            height: 66px;
+            flex: 0 0 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+
+            background: #ffffff;
+            border: 1px solid rgba(255, 255, 255, .45);
+            border-radius: 16px;
+
+            box-shadow:
+                0 5px 18px rgba(0, 0, 0, .16),
+                inset 0 0 0 1px rgba(20, 70, 40, .04);
+        }
+
+        /* Gambar logo */
+        .fi-login-logo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Brand information */
+        .fi-login-brand-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .fi-login-brand-name {
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.25;
+            letter-spacing: .5px;
+        }
+
+        .fi-login-brand-subtitle {
+            color: #e0eadf;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.5;
+            letter-spacing: 1.5px;
+        }
+
+        .fi-login-brand-caption {
+            color: #b9d0bf;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-top: 2px;
+        }
+
+        /* Responsive brand */
+        @media (max-width: 900px) {
+            .fi-login-logo {
+                width: 58px;
+                height: 58px;
+                flex-basis: 58px;
+            }
+
+            .fi-login-brand-name {
+                font-size: 18px;
+            }
+        }
+
+
+        /* =========================================
+   MOBILE BRAND LOGO
+========================================= */
+
+        .fi-login-mobile-brand .logo {
+            width: 52px;
+            height: 52px;
+            flex: 0 0 52px;
+            padding: 4px;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid #e5ebe7;
+            border-radius: 13px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, .07);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fi-login-mobile-brand .logo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .fi-login-mobile-brand strong {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .fi-login-mobile-brand span {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .8px;
+        }
     </style>
 
     {{-- GOOGLE FONTS --}}
@@ -629,25 +758,25 @@
 
         <div class="fi-login-visual">
 
+
             {{-- BRAND --}}
             <div class="fi-login-brand">
 
                 <div class="fi-login-logo">
-                    <svg fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 21c0-6 1-11 8-17-1 8-3 13-8 17Z" />
-                        <path d="M12 21C7 16 5 11 4 4c6 3 9 8 8 17Z" />
-                        <path d="M12 21v-8" />
-                    </svg>
+                    <img alt="Logo PSR Monitoring" src="{{ asset('images/logo.png') }}">
                 </div>
 
-                <div>
+                <div class="fi-login-brand-info">
                     <div class="fi-login-brand-name">
-                        MONITORING PSR
+                        PSR MONITORING
                     </div>
 
                     <div class="fi-login-brand-subtitle">
                         PEREMAJAAN SAWIT RAKYAT
+                    </div>
+
+                    <div class="fi-login-brand-caption">
+                        Sistem Informasi Monitoring Terintegrasi
                     </div>
                 </div>
 
@@ -695,12 +824,7 @@
                 <div class="fi-login-mobile-brand">
 
                     <div class="logo">
-                        <svg fill="none" height="27" stroke-linecap="round" stroke-linejoin="round"
-                            stroke-width="1.8" stroke="currentColor" viewBox="0 0 24 24" width="27">
-                            <path d="M12 21c0-6 1-11 8-17-1 8-3 13-8 17Z" />
-                            <path d="M12 21C7 16 5 11 4 4c6 3 9 8 8 17Z" />
-                            <path d="M12 21v-8" />
-                        </svg>
+                        <img alt="Logo Monitoring PSR  " src="{{ asset('images/logo.png') }}">
                     </div>
 
                     <div>

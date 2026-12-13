@@ -4,10 +4,13 @@ namespace App\Filament\Widgets;
 
 use App\Models\Activity;
 use App\Models\ActivityBudget;
+use App\Models\ActivityBudgetItem;
+use App\Models\ActivityReport;
 use App\Models\ActivityStage;
 use App\Models\Farmer;
 use App\Models\FarmerGroup;
 use App\Models\Land;
+use App\Models\User;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -15,13 +18,10 @@ class StatsOverview extends BaseWidget
 {
     protected static ?int $sort = 1;
 
-    protected int | string | array $columnSpan = 'full';
+    protected int|string|array $columnSpan = 'full';
 
     protected ?string $pollingInterval = '60s';
 
-    /**
-     * Dashboard ini hanya untuk Super Admin dan Admin.
-     */
     public static function canView(): bool
     {
         $user = auth()->user();
@@ -30,9 +30,6 @@ class StatsOverview extends BaseWidget
             && $user->hasAnyRole(['super_admin', 'admin']);
     }
 
-    /**
-     * Format angka Indonesia.
-     */
     private function formatNumber(
         int|float|string $number,
         int $decimals = 0
@@ -47,16 +44,10 @@ class StatsOverview extends BaseWidget
 
     protected function getStats(): array
     {
-        // =========================================
-        // KELOMPOK TANI
-        // =========================================
-
+        // Data kelompok tani
         $totalFarmerGroups = FarmerGroup::query()->count();
 
-        // =========================================
-        // PETANI
-        // =========================================
-
+        // Data petani
         $totalFarmers = Farmer::query()->count();
 
         $farmersWithLand = Farmer::query()
@@ -68,49 +59,60 @@ class StatsOverview extends BaseWidget
             $totalFarmers - $farmersWithLand
         );
 
-        // =========================================
-        // LAHAN
-        // =========================================
-
+        // Data lahan
         $totalLands = Land::query()->count();
 
-        $totalLandArea = Land::query()
-            ->sum('area');
+        $totalLandArea = (float) Land::query()->sum('area');
 
-        $averageLandArea = $totalLands > 0
-            ? $totalLandArea / $totalLands
-            : 0;
+        // Data petugas
+        $totalOfficers = User::query()
+            ->whereHas(
+                'roles',
+                fn($query) => $query->where('name', 'petugas')
+            )
+            ->count();
 
-        // =========================================
-        // TAHAPAN KEGIATAN
-        // =========================================
-
-        $totalActivityStages = ActivityStage::query()
+        // Penugasan aktif
+        $activeAssignments = \App\Models\Assignment::query()
             ->where('is_active', true)
             ->count();
 
-        // =========================================
-        // JENIS KEGIATAN
-        // =========================================
+        // Tahapan dan kegiatan aktif
+        $totalActivityStages = ActivityStage::query()
+            ->where('is_active', true)
+            ->count();
 
         $totalActivities = Activity::query()
             ->where('is_active', true)
             ->count();
 
-        // =========================================
-        // PAKET ANGGARAN
-        // =========================================
+        // Anggaran
+        $totalActivityBudgets = ActivityBudget::query()->count();
 
-        $totalActivityBudgets = ActivityBudget::query()
+        $totalBudgetAmount = (float) ActivityBudgetItem::query()
+            ->sum('amount');
+
+        // Laporan
+        $totalReports = ActivityReport::query()->count();
+
+        $submittedReports = ActivityReport::query()
+            ->where('status', 'submitted')
+            ->count();
+
+        $approvedReports = ActivityReport::query()
+            ->where('status', 'approved')
+            ->count();
+
+        $rejectedReports = ActivityReport::query()
+            ->where('status', 'rejected')
             ->count();
 
         return [
-
             Stat::make(
-                'Total Kelompok Tani',
+                'Kelompok Tani',
                 $this->formatNumber($totalFarmerGroups)
             )
-                ->description('Seluruh kelompok tani terdaftar')
+                ->description('Kelompok tani terdaftar')
                 ->descriptionIcon('heroicon-m-user-group')
                 ->color('success'),
 
@@ -118,29 +120,37 @@ class StatsOverview extends BaseWidget
                 'Total Petani',
                 $this->formatNumber($totalFarmers)
             )
-                ->description('Seluruh petani terdaftar')
+                ->description(
+                    $this->formatNumber($farmersWithLand)
+                        . ' memiliki lahan · '
+                        . $this->formatNumber($farmersWithoutLand)
+                        . ' belum memiliki lahan'
+                )
                 ->descriptionIcon('heroicon-m-users')
                 ->color('info'),
 
             Stat::make(
-                'Total Bidang Lahan',
+                'Bidang Lahan',
                 $this->formatNumber($totalLands)
             )
-                ->description('Seluruh bidang lahan terdaftar')
+                ->description(
+                    'Total luas '
+                        . $this->formatNumber($totalLandArea, 2)
+                        . ' Ha'
+                )
                 ->descriptionIcon('heroicon-m-map')
                 ->color('warning'),
 
             Stat::make(
-                'Total Luas Lahan',
-                $this->formatNumber($totalLandArea, 2) . ' Ha'
+                'Petugas Lapangan',
+                $this->formatNumber($totalOfficers)
             )
                 ->description(
-                    'Rata-rata ' .
-                        $this->formatNumber($averageLandArea, 2) .
-                        ' Ha per bidang'
+                    $this->formatNumber($activeAssignments)
+                        . ' penugasan aktif'
                 )
-                ->descriptionIcon('heroicon-m-map-pin')
-                ->color('success'),
+                ->descriptionIcon('heroicon-m-user-circle')
+                ->color('primary'),
 
             Stat::make(
                 'Tahapan Kegiatan',
@@ -148,7 +158,7 @@ class StatsOverview extends BaseWidget
             )
                 ->description('Tahapan program yang aktif')
                 ->descriptionIcon('heroicon-m-rectangle-stack')
-                ->color('primary'),
+                ->color('info'),
 
             Stat::make(
                 'Jenis Kegiatan',
@@ -156,28 +166,50 @@ class StatsOverview extends BaseWidget
             )
                 ->description('Master kegiatan yang aktif')
                 ->descriptionIcon('heroicon-m-clipboard-document-list')
-                ->color('info'),
+                ->color('success'),
 
             Stat::make(
                 'Paket Anggaran',
                 $this->formatNumber($totalActivityBudgets)
             )
-                ->description('Paket anggaran per kelompok dan tahapan')
+                ->description(
+                    'Total Rp '
+                        . $this->formatNumber($totalBudgetAmount)
+                )
                 ->descriptionIcon('heroicon-m-banknotes')
                 ->color('warning'),
 
             Stat::make(
-                'Petani Belum Memiliki Lahan',
-                $this->formatNumber($farmersWithoutLand)
+                'Total Laporan',
+                $this->formatNumber($totalReports)
             )
-                ->description('Petani tanpa bidang lahan aktif')
-                ->descriptionIcon('heroicon-m-exclamation-circle')
-                ->color(
-                    $farmersWithoutLand > 0
-                        ? 'danger'
-                        : 'success'
-                ),
+                ->description('Seluruh laporan kegiatan')
+                ->descriptionIcon('heroicon-m-document-text')
+                ->color('primary'),
 
+            Stat::make(
+                'Menunggu Pemeriksaan',
+                $this->formatNumber($submittedReports)
+            )
+                ->description('Laporan yang perlu diperiksa')
+                ->descriptionIcon('heroicon-m-clock')
+                ->color('warning'),
+
+            Stat::make(
+                'Laporan Disetujui',
+                $this->formatNumber($approvedReports)
+            )
+                ->description('Laporan menjadi realisasi resmi')
+                ->descriptionIcon('heroicon-m-check-circle')
+                ->color('success'),
+
+            Stat::make(
+                'Laporan Ditolak',
+                $this->formatNumber($rejectedReports)
+            )
+                ->description('Laporan perlu diperbaiki')
+                ->descriptionIcon('heroicon-m-x-circle')
+                ->color('danger'),
         ];
     }
 }
