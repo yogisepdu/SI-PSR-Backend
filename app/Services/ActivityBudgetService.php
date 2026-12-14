@@ -47,6 +47,7 @@ class ActivityBudgetService
      * Status submitted dan approved menggunakan anggaran.
      * Status draft dan rejected tidak menggunakan anggaran.
      */
+
     public function getBudgetSummary(
         int $farmerGroupId,
         int $activityStageId
@@ -79,6 +80,21 @@ class ActivityBudgetService
                 )
             );
 
+            $unitPrice = round((float) $item->unit_price, 2);
+
+            // Semua nilai anggaran dihitung dari volume x harga satuan.
+            $initialAmount = round($initialVolume * $unitPrice, 2);
+
+            $approvedAmount = round(
+                $approvedVolume * $unitPrice,
+                2
+            );
+
+            $remainingAmount = round(
+                $remainingVolume * $unitPrice,
+                2
+            );
+
             $progress = $initialVolume > 0
                 ? round(($approvedVolume / $initialVolume) * 100, 2)
                 : 0;
@@ -89,21 +105,18 @@ class ActivityBudgetService
                 'activity_code' => $item->activity?->code,
                 'activity_name' => $item->activity?->name,
                 'unit' => $item->unit,
+
                 'initial_volume' => $initialVolume,
                 'approved_volume' => $approvedVolume,
                 'submitted_volume' => $submittedVolume,
                 'remaining_volume' => $remainingVolume,
+
                 'progress_percentage' => min(100, $progress),
-                'unit_price' => (float) $item->unit_price,
-                'initial_amount' => (float) $item->amount,
-                'approved_amount' => round(
-                    $approvedVolume * (float) $item->unit_price,
-                    2
-                ),
-                'remaining_amount' => round(
-                    $remainingVolume * (float) $item->unit_price,
-                    2
-                ),
+
+                'unit_price' => $unitPrice,
+                'initial_amount' => $initialAmount,
+                'approved_amount' => $approvedAmount,
+                'remaining_amount' => $remainingAmount,
             ];
         });
     }
