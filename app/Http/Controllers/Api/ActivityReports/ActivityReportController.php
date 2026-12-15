@@ -10,6 +10,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+use App\Services\ActivityBudgetService;
+use RuntimeException;
+
 class ActivityReportController extends Controller
 {
     /**
@@ -307,6 +310,118 @@ class ActivityReportController extends Controller
                 'review_notes' => $report->review_notes,
                 'created_at' => $report->created_at,
                 'updated_at' => $report->updated_at,
+            ],
+        ]);
+    }
+
+
+    /**
+     * Mengirim laporan untuk proses pemeriksaan.
+     */
+    public function submit(
+        Request $request,
+        string $uuid,
+        ActivityBudgetService $activityBudgetService,
+        ActivityReportService $activityReportService
+    ): JsonResponse {
+        $user = $request->user();
+
+        // Pastikan akun aktif dan memiliki role Petugas.
+        if (! $user->is_active || ! $user->hasRole('petugas')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun tidak memiliki akses untuk mengirim laporan.',
+            ], 403);
+        }
+
+        // Ambil laporan berdasarkan UUID dan pemiliknya.
+        $report = ActivityReport::query()
+            ->where('uuid', $uuid)
+            ->where('user_id', $user->id)
+            ->with('items')
+            ->first();
+
+        if (! $report) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Laporan tidak ditemukan.',
+            ], 404);
+        }
+
+        // Validasi ulang kegiatan sebelum proses Submit.
+        // Ini mencegah kegiatan yang sudah dinonaktifkan atau
+        // tidak lagi sesuai tahapan ikut dikirim.
+        $activityReportService->validateActivities(
+            (int) $report->activity_stage_id,
+            $report->items->pluck('activity_id')->map(
+                fn($id) => (int) $id
+            )->unique()->values()->all()
+        );
+
+        try {
+            // Validasi anggaran dan perubahan status dilakukan
+            // oleh ActivityBudgetService dalam transaksi database.
+            $submittedReport = $activityBudgetService->submitReport($report);
+        } catch (RuntimeException $exception) {
+            return response()->json([
+                'success' => false,
+                'message' => $exception->getMessage(),
+            ], 409);
+        }
+
+        $submittedReport->load([
+            'assignment.farmer.farmerGroup',
+            'land',
+            'activityStage',
+            'items.activity',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Laporan berhasil dikirim untuk pemeriksaan.',
+            'data' => [
+                'id' => $submittedReport->id,
+                'uuid' => $submittedReport->uuid,
+                'status' => $submittedReport->status,
+                'report_date' => $submittedReport->report_date?->format('Y-m-d'),
+                'notes' => $submittedReport->notes,
+
+                'farmer' => [
+                    'id' => $submittedReport->assignment->farmer->id,
+                    'name' => $submittedReport->assignment->farmer->name,
+                    'farmer_group' => [
+                        'id' => $submittedReport->assignment->farmer->farmerGroup->id,
+                        'name' => $submittedReport->assignment->farmer->farmerGroup->name,
+                    ],
+                ],
+
+                'land' => [
+                    'id' => $submittedReport->land->id,
+                    'field_number' => $submittedReport->land->field_number,
+                    'area' => $submittedReport->land->area,
+                ],
+
+                'activity_stage' => [
+                    'id' => $submittedReport->activityStage->id,
+                    'code' => $submittedReport->activityStage->code,
+                    'name' => $submittedReport->activityStage->name,
+                ],
+
+                'items' => $submittedReport->items->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'activity_id' => $item->activity_id,
+                        'activity' => [
+                            'code' => $item->activity->code,
+                            'name' => $item->activity->name,
+                        ],
+                        'volume' => $item->volume,
+                        'unit' => $item->unit,
+                        'notes' => $item->notes,
+                    ];
+                })->values(),
+
+                'submitted_at' => $submittedReport->submitted_at,
             ],
         ]);
     }

@@ -81,6 +81,12 @@ Route::middleware('auth:sanctum')
             '/{uuid}/items',
             [ActivityReportItemController::class, 'store']
         );
+
+        // Mengirim laporan untuk pemeriksaan
+        Route::post(
+            '/{uuid}/submit',
+            [ActivityReportController::class, 'submit']
+        );
     });
 
 // ACTIVITY REPORTS
