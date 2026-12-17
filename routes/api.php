@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Activities\ActivityStageController;
 use App\Http\Controllers\Api\Budgets\ActivityBudgetController;
 use App\Http\Controllers\Api\ActivityReports\ActivityReportController;
 use App\Http\Controllers\Api\ActivityReports\ActivityReportItemController;
+use App\Http\Controllers\Api\Admin\ActivityReportReviewController;
 
 /*
 |--------------------------------------------------------------------------
@@ -98,5 +99,19 @@ Route::middleware('auth:sanctum')
         Route::post(
             '/{uuid}/items',
             [ActivityReportItemController::class, 'store']
+        );
+    });
+
+Route::middleware('auth:sanctum')
+    ->prefix('admin/activity-reports')
+    ->group(function () {
+        Route::get(
+            '/',
+            [ActivityReportReviewController::class, 'index']
+        );
+
+        Route::get(
+            '/{uuid}',
+            [ActivityReportReviewController::class, 'show']
         );
     });
